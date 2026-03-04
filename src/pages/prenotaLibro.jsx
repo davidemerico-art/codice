@@ -1,87 +1,36 @@
 import { useNavigate } from "react-router-dom";
-import { creaPrenotazione, restituisciLibro } from "../api";
 
-function PrenotaLibro({ carrello = [], svuotaCarrello }) {
+function PrenotaLibro({ prenotati, setPrenotati }) {
   const navigate = useNavigate();
 
-  const totale = carrello.reduce((sum, libro) => {
-    return sum + (libro.prezzo ?? 0) * (libro.quantita ?? 0);
-  }, 0);
+  const restituisci = (id) => {
+    setPrenotati(prenotati.filter(l => l.id !== id));
+    alert("Libro restituito!");
+  };
 
-  async function prenota() {
-    if (carrello.length === 0) {
-      alert("Il carrello è vuoto!");
-      return;
-    }
-
-    try {
-      for (const libro of carrello) {
-        for (let i = 0; i < libro.quantita; i++) {
-          await creaPrenotazione(libro.id);
-        }
-      }
-
-      alert("Prenotazione completata!");
-      svuotaCarrello();
-      navigate("/biblioteca");
-    } catch (err) {
-      console.error(err);
-      alert("Errore durante la prenotazione");
-    }
-  }
-
-  async function restituisci(id) {
-    try {
-      await restituisciLibro(id);
-      alert("Libro restituito!");
-      navigate("/biblioteca");
-    } catch (err) {
-      console.error(err);
-      alert("Errore restituzione");
-    }
-  }
-
-  if (carrello.length === 0) {
-    return (
-      <div style={{ padding: "40px" }}>
-        <h2>Carrello vuoto</h2>
-        <button onClick={() => navigate("/biblioteca")}>
-          Torna alla biblioteca
-        </button>
-      </div>
-    );
-  }
+  if (prenotati.length === 0) return (
+    <div style={{ padding: "20px" }}>
+      <h2>I miei libri</h2>
+      <p>Non hai prenotato nessun libro.</p>
+      <button onClick={() => navigate("/biblioteca")}>← Torna alla Biblioteca</button>
+    </div>
+  );
 
   return (
-    <div style={{ padding: "40px" }}>
-      <h1>I tuoi libri prenotati</h1>
+    <div style={{ padding: "20px" }}>
+      <h2>I miei libri</h2>
+      <button onClick={() => navigate("/biblioteca")}>← Torna alla Biblioteca</button>
 
-      {carrello.map((libro) => (
-        <div key={libro.id} style={{ marginBottom: "15px" }}>
-          <strong>{libro.titolo}</strong> x {libro.quantita}
-          <br />
-          €{libro.prezzo * libro.quantita}
-
-          {/* 👇 Pulsante restituisci */}
-          <button
-            style={{ marginLeft: "10px" }}
-            onClick={() => restituisci(libro.id)}
-          >
-            Restituisci
-          </button>
-        </div>
-      ))}
-
-      <hr />
-      <h3>Totale: €{totale}</h3>
-
-      <button onClick={prenota}>Prenota</button>
-
-      <br /><br />
-
-      <button onClick={() => navigate("/biblioteca")}>
-        Torna alla biblioteca
-      </button>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", marginTop: "20px" }}>
+        {prenotati.map(libro => (
+          <div key={libro.id} style={{ border: "1px solid gray", padding: "10px", width: "200px" }}>
+            <img src={libro.img} alt={libro.titolo} width="100%" />
+            <h3>{libro.titolo}</h3>
+            <p>{libro.autore}</p>
+            <button onClick={() => restituisci(libro.id)}>Restituisci</button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
